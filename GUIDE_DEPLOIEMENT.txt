@@ -1,0 +1,186 @@
+═══════════════════════════════════════════════════════════════════════
+   GUIDE DE DÉPLOIEMENT — COLLECTEUR BAC TUNISIE
+   CollecteurBAC.exe  —  Application Portable Clé USB
+═══════════════════════════════════════════════════════════════════════
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 1. INSTALLATION DES DÉPENDANCES (machine de développement)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Python 3.10+ recommandé. Exécutez dans un environnement virtuel :
+
+    python -m venv .venv
+    .venv\Scripts\activate
+
+Puis installez les bibliothèques :
+
+    pip install PyQt5
+    pip install pyzipper
+    pip install pyinstaller
+
+Vérification :
+
+    python -c "import PyQt5, pyzipper; print('OK')"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 2. CONFIGURATION AVANT COMPILATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Ouvrez bac_config.cfg avec un éditeur de texte (ex : Notepad++) :
+
+  a) [CALENDRIER] — Mettez à jour toutes les dates, heures et sections
+     selon le calendrier officiel communiqué par le MEN.
+
+       Exemple :
+         session_01 = 2025-06-10 | 08:00 | 10:00 | Informatique
+
+  b) [SECURITE] — Changez le mot de passe ZIP :
+       zip_password = VotreMotDePasseSecret2025
+
+  c) [EXTENSIONS] — Ajoutez/retirez des extensions si nécessaire.
+     Aucune recompilation requise pour les extensions (fichier .cfg lu
+     à chaque lancement).
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 3. COMPILATION EN EXÉCUTABLE PORTABLE (.exe)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Commande PyInstaller (à exécuter depuis le dossier du projet) :
+
+    pyinstaller ^
+        --onefile ^
+        --windowed ^
+        --name "CollecteurBAC" ^
+        --clean ^
+        BAC_COLLECTOR.py
+
+  Explication des options :
+    --onefile    : Tout dans un seul .exe (pas de dossier _internal)
+    --windowed   : Pas de console noire en arrière-plan
+    --name       : Nom du fichier de sortie
+    --clean      : Repart d'un état propre
+
+  Le fichier généré se trouve dans :
+    dist\CollecteurBAC.exe
+
+  ⚠ Si vous avez une icône .ico :
+    pyinstaller --onefile --windowed --name "CollecteurBAC" ^
+                --icon=bac_icon.ico --clean BAC_COLLECTOR.py
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 4. STRUCTURE DE LA CLÉ USB
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Après compilation, copiez ces deux fichiers à la RACINE de la clé USB :
+
+    X:\
+    ├── CollecteurBAC.exe       ← Exécutable principal
+    └── bac_config.cfg          ← Fichier de configuration
+
+  L'application crée automatiquement :
+    X:\Archives_BAC\
+    └── 2025-06-10\
+        └── Informatique\
+            ├── 12345678\           ← Dossier non compressé
+            │   ├── fichier.py
+            │   ├── interface.ui
+            │   └── Rapport_12345678.log
+            └── BAC_Informatique_12345678_20250610_095512.zip  ← ZIP chiffré
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 5. PROCÉDURE D'UTILISATION EN SALLE D'EXAMEN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+AVANT L'ÉPREUVE (optionnel — depuis votre propre PC) :
+  • Branchez la clé USB
+  • Lancez CollecteurBAC.exe en tant qu'Administrateur
+  • Vérifiez que la section et les horaires affichés sont corrects
+  • Débranchez la clé
+
+PENDANT L'ÉPREUVE (sur le PC de la salle d'examen) :
+  1. Branchez la clé USB sur le PC de la salle
+  2. Lancez CollecteurBAC.exe (clic droit → "Exécuter en tant qu'administrateur")
+  3. L'interface affiche automatiquement : Section, Heure début, Heure fin
+  4. Saisissez le matricule de l'élève dans le champ prévu
+     → Appuyez Entrée ou cliquez "ENREGISTRER L'ÉLÈVE"
+  5. Le matricule apparaît dans la liste — le bouton "LANCER LA COLLECTE"
+     s'active automatiquement
+  6. L'élève peut travailler normalement — vous patientez
+
+À LA FIN DE L'ÉPREUVE :
+  7. Cliquez "LANCER LA COLLECTE"
+  8. Confirmez dans la boîte de dialogue
+  9. Suivez la progression dans le journal (couleurs : vert = OK, rouge = erreur)
+ 10. À la fin, une boîte de dialogue vous propose de supprimer définitivement
+     les fichiers originaux sur C:\ — répondez Oui ou Non selon votre décision
+ 11. Débranchez la clé USB en toute sécurité
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 6. CODES COULEUR DU JOURNAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    Vert clair   — Opération réussie (copie OK, hash conforme, ZIP créé)
+    Bleu clair   — Titre de section (début traitement d'un élève)
+    Orange       — Avertissement (fichier vide, mysqldump absent, etc.)
+    Rouge        — Erreur critique (hash non conforme, copie échouée)
+    Gris clair   — Information standard
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 7. CAS PARTICULIERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+■ Hors créneau horaire
+  → L'interface affiche "—" et le bouton reste grisé.
+  → Si l'horloge du PC est incorrecte : corrigez-la dans les paramètres
+    Windows puis cliquez "🔄 Actualiser USB" pour forcer la re-détection.
+
+■ Clé USB non détectée
+  → Débranchez/rebranchez la clé et cliquez "🔄 Actualiser USB".
+  → Assurez-vous que la clé n'est pas verrouillée en écriture.
+
+■ Pas de partition D:\
+  → L'application continue normalement, la sauvegarde secours est ignorée
+    (un avertissement apparaît dans le journal).
+
+■ Section STI — mysqldump échoue
+  → Vérifiez que XAMPP est installé dans C:\xampp\ et que MySQL est démarré.
+  → Les fichiers web (.html, .css, .js, .php) sont collectés normalement.
+
+■ Erreur de hash SHA-256
+  → Le fichier concerné N'EST PAS ajouté à la liste de suppression.
+  → Vérifiez l'intégrité du support (C:\ ou la clé USB).
+
+■ Plusieurs élèves sur le même PC (rare)
+  → Enregistrez les deux matricules avant de lancer la collecte.
+  → L'application crée un dossier séparé pour chaque matricule.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 8. OUVERTURE DES ARCHIVES ZIP (correction)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Les archives ZIP sont chiffrées en AES-256. Utilisez :
+  • 7-Zip (gratuit)  : clic droit → Extraire ici → saisir le mot de passe
+  • WinRAR           : ouverture directe avec demande du mot de passe
+
+Le mot de passe est celui défini dans bac_config.cfg → [SECURITE].
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 9. DÉPENDANCES TECHNIQUES (rappel)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    pip install PyQt5 pyzipper pyinstaller
+
+  Bibliothèques standard utilisées (incluses dans Python) :
+    os, sys, shutil, hashlib, subprocess, configparser, tempfile,
+    ctypes, string, datetime, pathlib
+
+═══════════════════════════════════════════════════════════════════════

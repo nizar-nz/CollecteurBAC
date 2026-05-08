@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Éditeurs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Archives générées (ne pas versionner les travaux d'élèves)
+Archives_BAC/
+*.zip
+*.log
+
+# Secrets — NE JAMAIS VERSIONNER le cfg avec un vrai mot de passe
+# Renommez bac_config.cfg en bac_config.example.cfg pour le dépôt public
